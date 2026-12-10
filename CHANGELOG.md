@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- README: new "Updating" section explaining the required Home Assistant restart after a HACS update and an automation template that restarts Home Assistant automatically after the update download.
+
 ## 1.2.2
 
 - Dynamically discovers any number of outbound PJSIP provider registrations; no fixed line list or line count is required.

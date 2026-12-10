@@ -22,6 +22,48 @@ Home Assistant custom integration for monitoring Asterisk PJSIP provider registr
 4. Restart Home Assistant.
 5. Go to **Settings → Devices & services → Add integration** and select **Asterisk Line Monitor**.
 
+## Updating
+
+HACS creates an update entry for this integration (for example under **Settings → Updates** or in the HACS panel, named `Asterisk Line Monitor update`). Apply the update there.
+
+After the update, restart Home Assistant once. This is required for every HACS custom integration: Home Assistant imports an integration's Python modules only once and does not re-import changed files while running, so the new code only takes effect after a restart. The reload button of a config entry does not pick up updated files.
+
+### Optional: automatic restart after a HACS update
+
+If you do not want to restart manually, add an automation that watches the update entry of this integration and restarts Home Assistant once the download has finished.
+
+1. Find the entity ID of this integration's HACS update entry (Settings → Devices & services → HACS, or the entity search for `update`). Replace `update.YOUR_UPDATE_ENTITY_ID` below with it in both places.
+2. Add the automation (Settings → Automations & scenes → Create automation → Edit in YAML):
+
+```yaml
+alias: "Asterisk Line Monitor: restart after HACS update"
+mode: single
+trigger:
+  - trigger: service
+    domain: update
+    service: install
+condition:
+  - condition: template
+    value_template: "{{ trigger.service_data.entity_id in ['update.YOUR_UPDATE_ENTITY_ID'] }}"
+action:
+  # Wait until HACS reports the entry as up to date again, then restart.
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: update.YOUR_UPDATE_ENTITY_ID
+        to: "off"
+    timeout:
+      seconds: 300
+    continue_on_timeout: true
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ wait.trigger is not none }}"
+        sequence:
+          - action: homeassistant.restart
+```
+
+The automation only restarts when the update entry actually reaches `off` (up to date) within five minutes. If the download fails or is still in progress, no restart happens.
+
 ## Configuration
 
 Enter the Asterisk host, AMI port, AMI username and AMI password in the integration setup flow.
