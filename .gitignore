@@ -1,4 +1,5 @@
 .DS_Store
+.qwen/
 __pycache__/
 *.py[cod]
 .pytest_cache/
